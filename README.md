@@ -1,3 +1,4 @@
+<a id="top"></a>
 <div align="center">
 
 <img src="https://raw.githubusercontent.com/telegramdesktop/tdesktop/dev/Telegram/Resources/art/icon256.png" alt="Telegram Logo" width="130" />
@@ -19,7 +20,7 @@ Dibangun untuk solopreneur & developer Indonesia, di mana Telegram sudah jadi na
 
 </div>
 
-> **Audit:** Terakhir diverifikasi **2026-07-15**. Kuota dan kebijakan dapat berubah; cek [sumber resmi](https://core.telegram.org/bots/faq) sebelum implementasi.
+> **Audit:** Terakhir diverifikasi **2026-12-05**. Kuota dan kebijakan dapat berubah; cek [sumber resmi](https://core.telegram.org/bots/faq) sebelum implementasi.
 >
 > **Disclaimer:** Proyek komunitas independen. Tidak berafiliasi dengan atau didukung oleh Telegram. Telegram dan logonya merupakan merek dagang pemiliknya. Patuhi Bot API Terms dan hindari spam/userbot abuse.
 
@@ -27,16 +28,15 @@ Dibangun untuk solopreneur & developer Indonesia, di mana Telegram sudah jadi na
 
 > 🔗 **Seri saudara:** [**Kitab Cloudflare**](https://github.com/ridloabelian/awesome-cloudflare-id) (edge/web) · [**Kitab Google**](https://github.com/ridloabelian/awesome-google-free-id) (automasi bisnis) · [**Kitab Supabase**](https://github.com/ridloabelian/awesome-supabase-id) (database/auth) · [**Kitab Oracle Cloud**](https://github.com/ridloabelian/awesome-oracle-free-id) (compute/self-hosting). **Telegram melengkapi semuanya sebagai lapisan komunikasi, notifikasi, Mini Apps, dan pengiriman file non-kritis.**
 
-Telegram Bot API dapat digunakan gratis dengan **rate limit platform**, sementara file Telegram dapat membantu penyimpanan/pengiriman file non-kritis. Kombinasi ini berguna untuk webhook, CRM ringan, publikasi channel, dan notifikasi — tetapi bukan pengganti database atau object storage produksi. Cocok banget untuk pasar Indonesia yang aktivitas bisnisnya banyak berpusat di chat.
+Telegram Bot API dapat digunakan gratis dengan **rate limit platform**, sementara file Telegram dapat membantu penyimpanan/pengiriman file non-kritis. Kombinasi ini berguna untuk webhook, CRM ringan, publikasi channel, alerting server, dan notifikasi — tetapi bukan pengganti database atau object storage produksi. Cocok banget untuk pasar Indonesia yang aktivitas bisnisnya banyak berpusat di chat.
 
 **Kriteria Kurasi:**
 - Menjadikan Telegram sebagai *tools* produktivitas, backend, atau infrastruktur.
 - Gratis dijalankan (Bot API gratis; hosting bisa serverless/free tier).
-- *Open-source* dan idealnya masih aktif di-*maintain*.
+- *Open-source*, aktif dirawat (tidak `Archived`), dan tidak bergantung pada endpoint yang telah ditutup.
 - Relevan untuk solopreneur & developer Indonesia.
 
-
-**Status kurasi:** `Official` = dikelola vendor/organisasi resmi · `Community` = proyek komunitas · `Experimental` = contoh/POC, audit sebelum produksi · `Archived` = read-only/tidak aktif. Lihat [audit katalog lengkap](CATALOG_AUDIT.md) (status, stars, last push, dan sumber README upstream; diverifikasi 2026-07-15).
+**Status kurasi:** `Official` = dikelola vendor/organisasi resmi · `Community` = proyek komunitas · `Experimental` = contoh/POC, audit sebelum produksi · `Archived` = read-only/tidak aktif. Lihat [audit katalog lengkap](CATALOG_AUDIT.md) (status, stars, last push, lisensi, dan sumber README upstream; diverifikasi 2026-12-05).
 
 ---
 
@@ -45,144 +45,208 @@ Telegram Bot API dapat digunakan gratis dengan **rate limit platform**, sementar
 | Kapabilitas | Bagaimana | Batas |
 |-------------|-----------|-------|
 | **Bot API** | Webhook, command, inline | Gratis dengan [rate limit resmi](https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this) |
-| **Penyimpanan file** | Kirim file ke bot/channel | Tunduk pada batas ukuran, akun, dan kebijakan Telegram; tanpa SLA storage |
-| **Distribusi file** | `getFile` untuk pengambilan oleh backend | URL mengandung token bot; wajib diproksi, jangan dipublikasikan |
+| **Penyimpanan file** | Kirim file ke bot/channel | Bot API standar dibatasi 20 MB unduh / 50 MB unggah; self-hosted Local Bot API Server (`tdlib/telegram-bot-api`, misalnya di Oracle Always Free) menaikkan batas hingga 2 GB, tetap tanpa SLA storage |
+| **Distribusi file** | `getFile` untuk pengambilan oleh backend | URL mengandung token bot; wajib diproksi di server, jangan dipublikasikan |
 | **CRM ringan / log** | Pesan privat sebagai append-only log | Eksperimental; bukan database, tanpa query/transaksi/SLA |
 | **CMS** | Channel + Instant View sebagai publikasi | Gratis |
 | **Notifikasi** | Push alert instan ke HP via bot | Gratis, realtime |
 | **Mini Apps** | Web app penuh di dalam Telegram | Gratis (hosting sendiri) |
 
-> ⚠️ **Catatan:** Bot API-nya gratis, tapi **kode bot tetap perlu tempat berjalan**. Untuk benar-benar Rp 0, deploy webhook bot di **Cloudflare Workers** atau **Google Apps Script** (lihat repo saudara). Jangan simpan data sensitif tanpa enkripsi di channel — ini bukan pengganti database aman untuk data kritikal.
+> ⚠️ **Catatan:** Bot API-nya gratis, tapi **kode bot tetap perlu tempat berjalan**. Untuk benar-benar Rp 0, deploy webhook bot di **Cloudflare Workers**, **Google Apps Script**, atau **Oracle Always Free** (lihat seri saudara). Jangan simpan data sensitif tanpa enkripsi di channel — ini bukan pengganti database aman untuk data kritikal.
 
 ---
 
 ## Daftar Isi
 - [💰 Kenapa Telegram = Infra Rp 0?](#-kenapa-telegram--infra-rp-0)
-- [⚙️ Bot Framework (Node.js)](#️-bot-framework-nodejs)
+- [⚙️ Bot Framework (Node.js & TypeScript)](#️-bot-framework-nodejs--typescript)
 - [🐍 Bot Framework (Python)](#-bot-framework-python)
+- [🦀 Bot Framework (Go & Rust) & Self-Hosted Bot API](#-bot-framework-go--rust--self-hosted-bot-api)
 - [☁️ Bot Serverless (Rp 0 Hosting)](#️-bot-serverless-rp-0-hosting)
-- [💾 Telegram sebagai Storage & Drive](#-telegram-sebagai-storage--drive)
-- [🖼️ Telegram sebagai CDN Gambar](#️-telegram-sebagai-cdn-gambar)
-- [🤖 Bot AI (ChatGPT/Gemini)](#-bot-ai-chatgptgemini)
+- [🔔 Notifikasi, Alerting & CI/CD](#-notifikasi-alerting--cicd)
+- [💾 Penyimpanan File & Utilitas Transfer (Eksperimental)](#-penyimpanan-file--utilitas-transfer-eksperimental)
+- [🖼️ Distribusi Gambar & File via Proxy Aman](#️-distribusi-gambar--file-via-proxy-aman)
+- [🤖 Bot AI (ChatGPT, Claude & Gemini)](#-bot-ai-chatgpt-claude--gemini)
 - [📱 Mini Apps (Web App)](#-mini-apps-web-app)
 - [📚 Referensi](#-referensi)
 - [📄 Template Siap Pakai](#-template-siap-pakai)
 
 ---
 
-## ⚙️ Bot Framework (Node.js)
-Kerangka kerja untuk membangun bot Telegram dengan JavaScript/TypeScript.
+## ⚙️ Bot Framework (Node.js & TypeScript)
+Kerangka kerja untuk membangun bot dan klien Telegram dengan JavaScript/TypeScript.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [telegraf/telegraf](https://github.com/telegraf/telegraf) ![](https://img.shields.io/github/stars/telegraf/telegraf?style=flat&label=%E2%98%85&color=229ED9) | *Bot framework* modern paling populer untuk Node.js. Lengkap, matang, dan banyak dipakai di produksi. |
-| [grammyjs/grammY](https://github.com/grammyjs/grammY) ![](https://img.shields.io/github/stars/grammyjs/grammY?style=flat&label=%E2%98%85&color=229ED9) | *Bot framework* generasi baru untuk TypeScript. Cepat, ringan, *plugin ecosystem* kaya, dan jalan mulus di serverless. |
-| [bot-base/telegram-bot-template](https://github.com/bot-base/telegram-bot-template) ![](https://img.shields.io/github/stars/bot-base/telegram-bot-template?style=flat&label=%E2%98%85&color=229ED9) | Template bot siap pakai berbasis grammY dengan struktur proyek yang rapi. |
+| [telegraf/telegraf](https://github.com/telegraf/telegraf) ![](https://img.shields.io/github/stars/telegraf/telegraf?style=flat&label=%E2%98%85&color=229ED9) | *Bot framework* modern dan matang untuk Node.js; kaya middleware dan teruji di produksi. |
+| [grammyjs/grammY](https://github.com/grammyjs/grammY) ![](https://img.shields.io/github/stars/grammyjs/grammY?style=flat&label=%E2%98%85&color=229ED9) | *Bot framework* TypeScript generasi baru; cepat, ringan, ekosistem plugin luas, dan siap jalan di runtime serverless. |
+| [yagop/node-telegram-bot-api](https://github.com/yagop/node-telegram-bot-api) ![](https://img.shields.io/github/stars/yagop/node-telegram-bot-api?style=flat&label=%E2%98%85&color=229ED9) | Wrapper klasik Telegram Bot API untuk Node.js yang ringan dan sederhana untuk membangun bot dengan cepat. |
+| [bot-base/telegram-bot-template](https://github.com/bot-base/telegram-bot-template) ![](https://img.shields.io/github/stars/bot-base/telegram-bot-template?style=flat&label=%E2%98%85&color=229ED9) | Template bot siap pakai berbasis grammY dengan struktur proyek rapi. |
+| [MTKruto/MTKruto](https://github.com/MTKruto/MTKruto) ![](https://img.shields.io/github/stars/MTKruto/MTKruto?style=flat&label=%E2%98%85&color=229ED9) | Library MTProto TypeScript lintas-runtime (Node.js, Deno, Bun, Browser, dan Cloudflare Workers) untuk klien & bot Telegram. |
 
 ## 🐍 Bot Framework (Python)
-Untuk pengguna Python — dari Bot API sederhana hingga MTProto (akun user).
+Untuk pengguna Python — dari Bot API *async* modern hingga MTProto.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) ![](https://img.shields.io/github/stars/python-telegram-bot/python-telegram-bot?style=flat&label=%E2%98%85&color=229ED9) | Library Python paling populer & terlengkap untuk Bot API. Dokumentasi luar biasa, komunitas besar. |
-| [LonamiWebs/Telethon](https://github.com/LonamiWebs/Telethon) ![](https://img.shields.io/github/stars/LonamiWebs/Telethon?style=flat&label=%E2%98%85&color=229ED9) | Library MTProto murni — bisa untuk bot maupun **akun user** (userbot). Untuk automasi tingkat lanjut & akses fitur penuh. |
-| [pyrogram/pyrogram](https://github.com/pyrogram/pyrogram) ![](https://img.shields.io/github/stars/pyrogram/pyrogram?style=flat&label=%E2%98%85&color=229ED9) | Framework MTProto async yang elegan dan modern. Alternatif Telethon yang populer untuk userbot & bot. |
+| [python-telegram-bot/python-telegram-bot](https://github.com/python-telegram-bot/python-telegram-bot) ![](https://img.shields.io/github/stars/python-telegram-bot/python-telegram-bot?style=flat&label=%E2%98%85&color=229ED9) | Library Python paling populer dan lengkap untuk Bot API dengan dokumentasi sangat detail. |
+| [aiogram/aiogram](https://github.com/aiogram/aiogram) ![](https://img.shields.io/github/stars/aiogram/aiogram?style=flat&label=%E2%98%85&color=229ED9) | Framework Bot API Python modern berbasis `asyncio` penuh, modular, dan mendukung router/FSM. |
+| [eternnoir/pyTelegramBotAPI](https://github.com/eternnoir/pyTelegramBotAPI) ![](https://img.shields.io/github/stars/eternnoir/pyTelegramBotAPI?style=flat&label=%E2%98%85&color=229ED9) | Library `pyTelegramBotAPI` (`telebot`) yang simpel dan intuitif untuk prototipe cepat maupun produksi. |
+| [Lonami/Telethon](https://codeberg.org/Lonami/Telethon) *(Codeberg)* | Library MTProto Python async untuk bot maupun akun user; resmi bermigrasi dari GitHub (`LonamiWebs/Telethon` diarsipkan) ke Codeberg. |
+| [kurigram-org/kurigram](https://github.com/kurigram-org/kurigram) ![](https://img.shields.io/github/stars/kurigram-org/kurigram?style=flat&label=%E2%98%85&color=229ED9) | Fork Pyrogram yang aktif dirawat dengan dukungan fitur Telegram terbaru (pengganti `pyrogram/pyrogram` yang telah diarsipkan). |
+
+## 🦀 Bot Framework (Go & Rust) & Self-Hosted Bot API
+*Binary tunggal hemat RAM untuk VPS gratis (seperti Oracle Always Free) serta server Bot API resmi.*
+
+| Nama | Deskripsi |
+|------|-----------|
+| [tdlib/telegram-bot-api](https://github.com/tdlib/telegram-bot-api) ![](https://img.shields.io/github/stars/tdlib/telegram-bot-api?style=flat&label=%E2%98%85&color=229ED9) | Server Telegram Bot API lokal resmi (`Official`). Menjalankan sendiri server ini menaikkan batas file Bot API dari 20 MB/50 MB menjadi hingga 2 GB dan membuka opsi port webhook lokal. |
+| [tdlib/td](https://github.com/tdlib/td) ![](https://img.shields.io/github/stars/tdlib/td?style=flat&label=%E2%98%85&color=229ED9) | Telegram Database Library (`Official`) lintas platform untuk membangun klien MTProto berkinerja tinggi. |
+| [tucnak/telebot](https://github.com/tucnak/telebot) ![](https://img.shields.io/github/stars/tucnak/telebot?style=flat&label=%E2%98%85&color=229ED9) | Framework bot Telegram populer di Go; menghasilkan satu binary kecil dan hemat memori. |
+| [go-telegram/bot](https://github.com/go-telegram/bot) ![](https://img.shields.io/github/stars/go-telegram/bot?style=flat&label=%E2%98%85&color=229ED9) | Framework Bot API Go tanpa dependency eksternal, ringan, dan idiomatik. |
+| [teloxide/teloxide](https://github.com/teloxide/teloxide) ![](https://img.shields.io/github/stars/teloxide/teloxide?style=flat&label=%E2%98%85&color=229ED9) | Framework bot Telegram ergonomis untuk Rust dengan konsumsi memori sangat rendah dan type-safety kuat. |
 
 ## ☁️ Bot Serverless (Rp 0 Hosting)
-Deploy bot tanpa server/VPS — jalan di Cloudflare Workers, benar-benar gratis 24 jam.
+Deploy bot tanpa server/VPS — jalan di Cloudflare Workers, Edge Runtime, atau Google Apps Script.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [cvzi/telegram-bot-cloudflare](https://github.com/cvzi/telegram-bot-cloudflare) ![](https://img.shields.io/github/stars/cvzi/telegram-bot-cloudflare?style=flat&label=%E2%98%85&color=229ED9) | Contoh minimal bot Telegram di Cloudflare Workers. Titik awal terbaik untuk bot serverless Rp 0. |
-| [tuanpb99/cf-worker-telegram](https://github.com/tuanpb99/cf-worker-telegram) ![](https://img.shields.io/github/stars/tuanpb99/cf-worker-telegram?style=flat&label=%E2%98%85&color=229ED9) | Cloudflare Worker sebagai *proxy transparan* untuk Telegram Bot API — berguna jika API Telegram terblokir di suatu wilayah. |
-| [telegrambotindonesia/GAS-Lib-v3](https://github.com/telegrambotindonesia/GAS-Lib-v3) ![](https://img.shields.io/github/stars/telegrambotindonesia/GAS-Lib-v3?style=flat&label=%E2%98%85&color=229ED9) | Library Google Apps Script untuk Bot API buatan komunitas Indonesia. Bikin bot gratis di Apps Script tanpa VPS. |
+| [cvzi/telegram-bot-cloudflare](https://github.com/cvzi/telegram-bot-cloudflare) ![](https://img.shields.io/github/stars/cvzi/telegram-bot-cloudflare?style=flat&label=%E2%98%85&color=229ED9) | Contoh minimal bot Telegram di Cloudflare Workers. Titik awal cepat untuk bot serverless Rp 0. |
+| [grammyjs/examples](https://github.com/grammyjs/examples) ![](https://img.shields.io/github/stars/grammyjs/examples?style=flat&label=%E2%98%85&color=229ED9) | Kumpulan setup resmi grammY untuk berbagai runtime gratis seperti Deno Deploy, Vercel, AWS Lambda, dan Supabase Edge Functions. |
+| [tuanpb99/cf-worker-telegram](https://github.com/tuanpb99/cf-worker-telegram) ![](https://img.shields.io/github/stars/tuanpb99/cf-worker-telegram?style=flat&label=%E2%98%85&color=229ED9) | Cloudflare Worker sebagai *proxy transparan* untuk Telegram Bot API saat akses langsung terbatas atau butuh middleware. |
+| [telegrambotindonesia/GAS-Lib-v3](https://github.com/telegrambotindonesia/GAS-Lib-v3) ![](https://img.shields.io/github/stars/telegrambotindonesia/GAS-Lib-v3?style=flat&label=%E2%98%85&color=229ED9) | Library Google Apps Script untuk Bot API buatan komunitas Indonesia; jalankan bot tanpa VPS bersama Google Sheets. |
 
-## 💾 Penyimpanan File Berbasis Telegram (Eksperimental)
-Eksperimen memanfaatkan file Telegram sebagai penyimpanan non-kritis. **Bukan pengganti Drive/S3/R2**, tidak memiliki SLA, dan tunduk pada kebijakan platform.
-
-| Nama | Deskripsi |
-|------|-----------|
-| [caamer20/Telegram-Drive](https://github.com/caamer20/Telegram-Drive) ![](https://img.shields.io/github/stars/caamer20/Telegram-Drive?style=flat&label=%E2%98%85&color=229ED9) | Ubah akun Telegram menjadi *cloud storage* aman tak terbatas dengan antarmuka layaknya Drive. Open-source. |
-| [ebinxavier/telegramCloudStorage](https://github.com/ebinxavier/telegramCloudStorage) ![](https://img.shields.io/github/stars/ebinxavier/telegramCloudStorage?style=flat&label=%E2%98%85&color=229ED9) | Alternatif Google Drive berbasis Telegram — upload & kelola file memanfaatkan storage Telegram. |
-
-## 🖼️ Distribusi Gambar via Proxy Aman
-Distribusikan gambar melalui backend/proxy yang menyembunyikan token. Jangan gunakan URL Bot API bertoken sebagai URL publik.
+## 🔔 Notifikasi, Alerting & CI/CD
+*Jadikan Telegram sebagai saluran alert gratis untuk server, cron job, Prometheus, dan pipeline GitHub Actions.*
 
 | Nama | Deskripsi |
 |------|-----------|
-| [missuo/Telegraph-Image-Hosting](https://github.com/missuo/Telegraph-Image-Hosting) ![](https://img.shields.io/github/stars/missuo/Telegraph-Image-Hosting?style=flat&label=%E2%98%85&color=229ED9) | Bangun *image hosting* berbasis Telegraph (layanan Telegram). Tunduk pada batas dan kebijakan platform, cocok untuk aset web. |
+| [appleboy/telegram-action](https://github.com/appleboy/telegram-action) ![](https://img.shields.io/github/stars/appleboy/telegram-action?style=flat&label=%E2%98%85&color=229ED9) | GitHub Action untuk mengirim notifikasi status build, rilis, atau deploy CI/CD langsung ke chat/grup Telegram. |
+| [rahiel/telegram-send](https://github.com/rahiel/telegram-send) ![](https://img.shields.io/github/stars/rahiel/telegram-send?style=flat&label=%E2%98%85&color=229ED9) | Perkakas CLI Python untuk mengirim pesan dan file ke Telegram dari terminal, skrip backup, atau cron job. |
+| [inCaller/prometheus_bot](https://github.com/inCaller/prometheus_bot) ![](https://img.shields.io/github/stars/inCaller/prometheus_bot?style=flat&label=%E2%98%85&color=229ED9) | Bot Telegram berbasis Go untuk meneruskan alert Prometheus Alertmanager secara realtime ke tim Anda. |
 
-## 🤖 Bot AI (ChatGPT/Gemini)
+## 💾 Penyimpanan File & Utilitas Transfer (Eksperimental)
+Eksperimen memanfaatkan file Telegram sebagai penyimpanan atau transfer aset non-kritis. **Bukan pengganti Drive/S3/R2**, tidak memiliki SLA, dan tunduk pada kebijakan platform.
+
+| Nama | Deskripsi |
+|------|-----------|
+| [iyear/tdl](https://github.com/iyear/tdl) ![](https://img.shields.io/github/stars/iyear/tdl?style=flat&label=%E2%98%85&color=229ED9) | Toolkit CLI Go berkecepatan tinggi untuk mengunduh, mengunggah, meneruskan, dan mengekspor file/pesan Telegram. |
+| [caamer20/Telegram-Drive](https://github.com/caamer20/Telegram-Drive) ![](https://img.shields.io/github/stars/caamer20/Telegram-Drive?style=flat&label=%E2%98%85&color=229ED9) | Aplikasi desktop open-source (Tauri, Rust, React) yang memanfaatkan Telegram sebagai ruang penyimpanan file non-kritis bergaya Drive. |
+| [ebinxavier/telegramCloudStorage](https://github.com/ebinxavier/telegramCloudStorage) ![](https://img.shields.io/github/stars/ebinxavier/telegramCloudStorage?style=flat&label=%E2%98%85&color=229ED9) | Eksperimen antarmuka penyimpanan file memanfaatkan Telegram File Upload API. |
+
+## 🖼️ Distribusi Gambar & File via Proxy Aman
+Distribusikan gambar atau file melalui backend/proxy yang menyembunyikan token. Jangan gunakan URL Bot API bertoken sebagai URL publik. Upload anonim Telegraph resmi ditutup sejak September 2024, sehingga solusi aktif modern menggunakan backend **Telegram Bot API Channel** (atau R2/S3) di balik Cloudflare Pages/Workers.
+
+| Nama | Deskripsi |
+|------|-----------|
+| [MarSeventh/CloudFlare-ImgBed](https://github.com/MarSeventh/CloudFlare-ImgBed) ![](https://img.shields.io/github/stars/MarSeventh/CloudFlare-ImgBed?style=flat&label=%E2%98%85&color=229ED9) | Solusi hosting gambar dan file open-source di Cloudflare Pages/Workers yang mendukung backend Telegram Bot API, Cloudflare R2, S3, dan WebDAV lengkap dengan autentikasi & panel manajemen. |
+| [cf-pages/Telegraph-Image](https://github.com/cf-pages/Telegraph-Image) ![](https://img.shields.io/github/stars/cf-pages/Telegraph-Image?style=flat&label=%E2%98%85&color=229ED9) | Solusi image hosting di Cloudflare Pages dengan backend Telegram Channel via Bot API (`TG_Bot_Token` & `TG_Chat_ID` disimpan aman di environment Cloudflare). |
+
+## 🤖 Bot AI (ChatGPT, Claude & Gemini)
 Jadikan bot Telegram sebagai antarmuka AI pribadi Anda.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [tbxark/ChatGPT-Telegram-Workers](https://github.com/tbxark/ChatGPT-Telegram-Workers) ![](https://img.shields.io/github/stars/tbxark/ChatGPT-Telegram-Workers?style=flat&label=%E2%98%85&color=229ED9) | Deploy bot ChatGPT Telegram dengan mudah di Cloudflare Workers (atau Vercel/Docker). Multi-model, serverless, Rp 0. |
-| [yym68686/ChatGPT-Telegram-Bot](https://github.com/yym68686/ChatGPT-Telegram-Bot) ![](https://img.shields.io/github/stars/yym68686/ChatGPT-Telegram-Bot?style=flat&label=%E2%98%85&color=229ED9) | Bot AI chat Telegram dengan kemampuan Web Search, DALL·E, dan dukungan multi-model. |
-| [snakeying/GPT-Telegram-Worker](https://github.com/snakeying/GPT-Telegram-Worker) ![](https://img.shields.io/github/stars/snakeying/GPT-Telegram-Worker?style=flat&label=%E2%98%85&color=229ED9) | Bot AI multi-model di Cloudflare Workers yang mendukung berbagai penyedia LLM. |
+| [tbxark/ChatGPT-Telegram-Workers](https://github.com/tbxark/ChatGPT-Telegram-Workers) ![](https://img.shields.io/github/stars/tbxark/ChatGPT-Telegram-Workers?style=flat&label=%E2%98%85&color=229ED9) | Deploy bot AI Telegram multi-model di Cloudflare Workers (atau Vercel/Docker), serverless Rp 0. |
+| [father-bot/chatgpt_telegram_bot](https://github.com/father-bot/chatgpt_telegram_bot) ![](https://img.shields.io/github/stars/father-bot/chatgpt_telegram_bot?style=flat&label=%E2%98%85&color=229ED9) | Bot AI Python populer dengan dukungan ChatGPT & Claude, streaming balasan, mode peran, dan transkripsi suara. |
+| [yym68686/ChatGPT-Telegram-Bot](https://github.com/yym68686/ChatGPT-Telegram-Bot) ![](https://img.shields.io/github/stars/yym68686/ChatGPT-Telegram-Bot?style=flat&label=%E2%98%85&color=229ED9) | Bot AI Telegram multi-model (OpenAI, Gemini, Claude, Groq) dengan fitur web search dan pemrosesan gambar. |
+| [H-T-H/Gemini-Telegram-Bot](https://github.com/H-T-H/Gemini-Telegram-Bot) ![](https://img.shields.io/github/stars/H-T-H/Gemini-Telegram-Bot?style=flat&label=%E2%98%85&color=229ED9) | Bot Telegram khusus Google Gemini API berbasis Python/Docker; cocok dipadukan dengan free tier Google AI Studio (lihat Kitab Google). |
 
 ## 📱 Mini Apps (Web App)
 Bangun aplikasi web penuh yang berjalan di dalam Telegram.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [revenkroz/telegram-web-app-bot-example](https://github.com/revenkroz/telegram-web-app-bot-example) ![](https://img.shields.io/github/stars/revenkroz/telegram-web-app-bot-example?style=flat&label=%E2%98%85&color=229ED9) | Contoh lengkap Telegram Mini App (Web App) untuk bot. Titik awal membangun aplikasi in-app. |
-| [deptyped/notepher-bot](https://github.com/deptyped/notepher-bot) ![](https://img.shields.io/github/stars/deptyped/notepher-bot?style=flat&label=%E2%98%85&color=229ED9) | Mini App pencatat (note-taking) di dalam Telegram. Contoh implementasi Mini App yang nyata & berguna. |
+| [Telegram-Mini-Apps/tma.js](https://github.com/Telegram-Mini-Apps/tma.js) ![](https://img.shields.io/github/stars/Telegram-Mini-Apps/tma.js?style=flat&label=%E2%98%85&color=229ED9) | Paket SDK TypeScript, contoh, dan dokumentasi modern untuk membangun Telegram Mini Apps. |
+| [Telegram-Mini-Apps/reactjs-template](https://github.com/Telegram-Mini-Apps/reactjs-template) ![](https://img.shields.io/github/stars/Telegram-Mini-Apps/reactjs-template?style=flat&label=%E2%98%85&color=229ED9) | Template starter Mini App siap pakai menggunakan React, TypeScript, Vite, dan `tma.js`. |
+| [telegram-mini-apps-dev/TelegramUI](https://github.com/telegram-mini-apps-dev/TelegramUI) ![](https://img.shields.io/github/stars/telegram-mini-apps-dev/TelegramUI?style=flat&label=%E2%98%85&color=229ED9) | Pustaka komponen React yang meniru antarmuka native Telegram (iOS & Android) untuk Mini Apps. |
+| [deptyped/notepher-bot](https://github.com/deptyped/notepher-bot) ![](https://img.shields.io/github/stars/deptyped/notepher-bot?style=flat&label=%E2%98%85&color=229ED9) | Contoh nyata Mini App pencatat (*note-taking*) di dalam Telegram. |
 
 ## 📚 Referensi
 Kumpulan sumber daya dan awesome-list Telegram terbesar.
 
 | Nama | Deskripsi |
 |------|-----------|
-| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) ![](https://img.shields.io/github/stars/ebertti/awesome-telegram?style=flat&label=%E2%98%85&color=229ED9) | Koleksi besar grup, channel, bot, dan library Telegram terbaik. Rujukan utama (berbahasa Inggris). |
-| [DenisIzmaylov/awesome-telegram-bots](https://github.com/DenisIzmaylov/awesome-telegram-bots) ![](https://img.shields.io/github/stars/DenisIzmaylov/awesome-telegram-bots?style=flat&label=%E2%98%85&color=229ED9) | Kumpulan contoh, library, dan *starter-kit* khusus untuk pengembangan Bot Telegram. |
+| [ebertti/awesome-telegram](https://github.com/ebertti/awesome-telegram) ![](https://img.shields.io/github/stars/ebertti/awesome-telegram?style=flat&label=%E2%98%85&color=229ED9) | Koleksi besar grup, channel, bot, dan library Telegram (berbahasa Inggris). |
+| [DenisIzmaylov/awesome-telegram-bots](https://github.com/DenisIzmaylov/awesome-telegram-bots) ![](https://img.shields.io/github/stars/DenisIzmaylov/awesome-telegram-bots?style=flat&label=%E2%98%85&color=229ED9) | Kumpulan contoh, library, dan starter-kit khusus pengembangan Bot Telegram. |
 
 ## 📄 Template Siap Pakai
-Pola paling umum untuk memakai Telegram sebagai infra. Buat bot via [@BotFather](https://t.me/botfather) untuk dapat `TOKEN`.
+Pola paling umum untuk memakai Telegram sebagai infra. Buat bot via [@BotFather](https://t.me/botfather) untuk dapat token dan simpan hanya di environment variable/secret manager (jangan pernah commit token ke git).
 
 ### 1. Kirim Notifikasi ke HP (dari script apa pun)
 ```bash
-# Paling sederhana: alert dari server/cron/CI ke Telegram Anda. Ganti TOKEN & CHAT_ID.
-curl -s "https://api.telegram.org/bot<TOKEN>/sendMessage" \
-  -d chat_id="<CHAT_ID>" \
-  -d text="🔔 Deploy sukses! Server online ✅"
+# Simpan kredensial sebagai env var (jangan hardcode di repo atau riwayat shell publik):
+# export TELEGRAM_BOT_TOKEN="..." TELEGRAM_CHAT_ID="..."
+curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+  --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+  --data-urlencode "text=🔔 Deploy sukses! Server online ✅"
 
-# Cara dapat CHAT_ID: kirim pesan ke bot Anda, lalu buka:
-# https://api.telegram.org/bot<TOKEN>/getUpdates  -> lihat field "chat":{"id":...}
+# Cara dapat CHAT_ID: kirim pesan ke bot Anda, lalu cek getUpdates sementara:
+# curl -sS "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getUpdates"
 ```
 
-### 2. Pengambilan File via Proxy Aman (token tetap rahasia)
-```bash
-# Backend mengambil file_path dengan TOKEN yang disimpan sebagai secret:
-curl -s "https://api.telegram.org/bot<TOKEN>/getFile?file_id=<FILE_ID>"
-
-# PENTING: endpoint file Telegram mengandung BOT_TOKEN.
-# Jangan pernah kirim URL tersebut ke browser/user atau menyimpannya di HTML/log publik.
-# Buat endpoint proxy Cloudflare Worker/server Anda sendiri yang:
-# 1) menerima ID internal yang sudah divalidasi,
-# 2) mengambil file dengan TOKEN dari secret/env,
-# 3) mengalirkan bytes ke pengguna,
-# 4) menerapkan auth, allowlist, rate limit, dan cache bila diperlukan.
-```
-
-### 3. Bot Sederhana di Cloudflare Worker (webhook, Rp 0)
+### 2. Pengambilan File via Proxy Aman di Cloudflare Worker (token tetap rahasia)
 ```javascript
-// Deploy di Cloudflare Workers. Set env TOKEN. Daftarkan webhook sekali:
-// https://api.telegram.org/bot<TOKEN>/setWebhook?url=<URL_WORKER_ANDA>
+// PENTING: URL file Telegram mengandung BOT_TOKEN dan tidak boleh dikirim ke browser/klien.
+// Simpan BOT_TOKEN dan PROXY_KEY sebagai Cloudflare Worker Secrets.
+export default {
+  async fetch(request, env) {
+    if (request.headers.get('X-Proxy-Key') !== env.PROXY_KEY) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+    const fileId = new URL(request.url).searchParams.get('file_id') ?? '';
+    if (!/^[A-Za-z0-9_-]{10,160}$/.test(fileId)) {
+      return new Response('Invalid file_id', { status: 400 });
+    }
+
+    const metaRes = await fetch(
+      `https://api.telegram.org/bot${env.BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`
+    );
+    if (!metaRes.ok) return new Response('Upstream error', { status: 502 });
+
+    const meta = await metaRes.json();
+    const filePath = meta?.result?.file_path;
+    if (!meta?.ok || typeof filePath !== 'string' || filePath.includes('..') || !/^[A-Za-z0-9_./-]+$/.test(filePath)) {
+      return new Response('File not found', { status: 404 });
+    }
+
+    const fileRes = await fetch(`https://api.telegram.org/file/bot${env.BOT_TOKEN}/${filePath}`);
+    if (!fileRes.ok) return new Response('Failed to fetch file', { status: 502 });
+
+    return new Response(fileRes.body, {
+      headers: {
+        'Content-Type': fileRes.headers.get('Content-Type') || 'application/octet-stream',
+        'Cache-Control': 'private, max-age=300',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  },
+};
+```
+
+### 3. Bot Webhook di Cloudflare Worker dengan Verifikasi Secret Token (Rp 0)
+```javascript
+// Daftarkan webhook sekali dengan secret_token acak (simpan di Worker secret WEBHOOK_SECRET):
+// curl -sS -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/setWebhook" \
+//   -H "Content-Type: application/json" \
+//   -d '{"url":"https://bot.example.workers.dev","secret_token":"<SECRET_ACAK>"}'
 export default {
   async fetch(request, env) {
     if (request.method !== 'POST') return new Response('OK');
+    if (request.headers.get('X-Telegram-Bot-Api-Secret-Token') !== env.WEBHOOK_SECRET) {
+      return new Response('Unauthorized', { status: 401 });
+    }
+
     const update = await request.json();
     const msg = update.message;
     if (msg?.text) {
-      await fetch(`https://api.telegram.org/bot${env.TOKEN}/sendMessage`, {
+      await fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: msg.chat.id, text: `Anda bilang: ${msg.text}` })
+        body: JSON.stringify({ chat_id: msg.chat.id, text: `Anda bilang: ${msg.text}` }),
       });
     }
     return new Response('OK');
-  }
+  },
 };
 ```
 
@@ -191,14 +255,21 @@ export default {
 // Hanya untuk log non-kritis/eksperimen. Jangan gunakan untuk PII, transaksi, antrean, atau source of truth.
 // Untuk data aplikasi gunakan D1, Supabase, PostgreSQL, atau database lain yang punya query, backup, dan SLA.
 async function simpanData(token, channelId, data) {
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: channelId, text: JSON.stringify(data) })
+    body: JSON.stringify({ chat_id: channelId, text: JSON.stringify(data) }),
   });
+  if (!res.ok) throw new Error(`Telegram API error: ${res.status}`);
 }
 // Jangan bergantung pada getUpdates sebagai mekanisme pembacaan database/riwayat permanen.
 ```
+
+### Checklist Keamanan Produksi
+- Selalu verifikasi header `X-Telegram-Bot-Api-Secret-Token` pada endpoint webhook agar pihak luar tidak bisa memalsukan update.
+- Selalu proksi endpoint `getFile` melalui server/Worker dengan otorisasi internal; jangan pernah memaparkan `BOT_TOKEN` ke klien atau log publik.
+- Untuk Mini Apps, selalu validasi tanda tangan HMAC-SHA256 `initData` di backend sebelum memercayai identitas pengguna.
+- Jangan simpan PII, kredensial, atau data sensitif tanpa enkripsi di chat/channel Telegram.
 
 ---
 
@@ -216,6 +287,6 @@ Lisensi MIT - [Ridlo Abelian](https://github.com/ridloabelian)
 
 <div align="center">
 
-<a href="#kitab-telegram--">⬆️ Kembali ke Atas</a>
+<a href="#top">⬆️ Kembali ke Atas</a>
 
 </div>
