@@ -1,6 +1,20 @@
 name: Weekly link audit
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "CATALOG_AUDIT.md"
+      - ".github/workflows/link-check.yml"
+  pull_request:
+    paths:
+      - "README.md"
+      - "CONTRIBUTING.md"
+      - "CATALOG_AUDIT.md"
+      - ".github/workflows/link-check.yml"
   workflow_dispatch:
   schedule:
     - cron: "17 3 * * 1"
@@ -14,22 +28,139 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate catalog sync & TOC anchors
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import re
+          from collections import Counter
+
+          readme = pathlib.Path("README.md").read_text(encoding="utf-8")
+          audit = pathlib.Path("CATALOG_AUDIT.md").read_text(encoding="utf-8")
+
+          repo_re = re.compile(
+              r"\|\s*\[[^\]]+\]\((https://(?:github\.com|codeberg\.org)/[^/\s)]+/[^/\s)]+)\)"
+          )
+          readme_table_rows = [
+              l for l in readme.splitlines() if re.match(r"^\|\s*\[", l)
+          ]
+          audit_table_rows = [
+              l for l in audit.splitlines() if re.match(r"^\|\s*\[", l)
+          ]
+          readme_repos = repo_re.findall(readme)
+          audit_repos = repo_re.findall(audit)
+
+          if len(readme_repos) != len(readme_table_rows) or not readme_repos:
+              raise SystemExit(
+                  f"Unparsed catalog rows in README.md: matched {len(readme_repos)} "
+                  f"of {len(readme_table_rows)} table rows"
+              )
+          if len(audit_repos) != len(audit_table_rows) or not audit_repos:
+              raise SystemExit(
+                  f"Unparsed catalog rows in CATALOG_AUDIT.md: matched {len(audit_repos)} "
+                  f"of {len(audit_table_rows)} table rows"
+              )
+
+          dup_readme = [u for u, c in Counter(readme_repos).items() if c > 1]
+          dup_audit = [u for u, c in Counter(audit_repos).items() if c > 1]
+          if dup_readme:
+              raise SystemExit(f"Duplicate catalog repos in README.md: {dup_readme}")
+          if dup_audit:
+              raise SystemExit(f"Duplicate catalog repos in CATALOG_AUDIT.md: {dup_audit}")
+
+          readme_set = set(readme_repos)
+          audit_set = set(audit_repos)
+          if readme_set != audit_set:
+              missing_audit = sorted(readme_set - audit_set)
+              extra_audit = sorted(audit_set - readme_set)
+              raise SystemExit(
+                  f"Catalog mismatch! Missing in CATALOG_AUDIT.md: {missing_audit}; "
+                  f"Extra in CATALOG_AUDIT.md: {extra_audit}"
+              )
+
+          def gh_slug(text: str) -> str:
+              text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+              text = text.replace("`", "").replace("*", "").lower()
+              out = []
+              for ch in text:
+                  if ch == " ":
+                      out.append("-")
+                  elif ch in ("-", "_", "\ufe0f") or ch.isalnum():
+                      out.append(ch)
+              return "".join(out)
+
+          anchors = set()
+          slug_counts = Counter()
+          in_fence = False
+          non_code_lines = []
+
+          for line in readme.splitlines():
+              if line.strip().startswith("```"):
+                  in_fence = not in_fence
+                  continue
+              if in_fence:
+                  continue
+              non_code_lines.append(line)
+              for m in re.finditer(r'<a\s+(?:id|name)="([^"]+)"', line):
+                  anchors.add(m.group(1))
+              hm = re.match(r"^#{1,6}\s+(.+?)\s*$", line)
+              if hm:
+                  base = gh_slug(hm.group(1))
+                  idx = slug_counts[base]
+                  slug_counts[base] += 1
+                  anchors.add(base if idx == 0 else f"{base}-{idx}")
+
+          body_no_code = "\n".join(non_code_lines)
+          local_links = re.findall(r"\]\(#([^)\s]+)\)", body_no_code)
+          local_links += re.findall(r'href="#([^"\s]+)"', body_no_code)
+
+          broken_anchors = [a for a in local_links if a not in anchors]
+          if broken_anchors:
+              raise SystemExit(f"Broken local anchors in README.md: {broken_anchors}")
+
+          print(
+              f"OK: {len(readme_repos)} catalog repos synced; "
+              f"{len(local_links)} local anchors verified."
+          )
+          PY
       - name: Prepare report directory
         run: mkdir -p lychee
       - name: Check links
         uses: lycheeverse/lychee-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           args: >-
             --verbose
             --no-progress
+            --max-retries 3
+            --retry-wait-time 5
+            --timeout 30
             --accept 200,206,429
             --exclude "github\.com/ridloabelian/.*/stargazers"
+            --exclude "contrib\.rocks"
+            --exclude "readme-typing-svg\.demolab\.com"
             README.md CONTRIBUTING.md CATALOG_AUDIT.md
           fail: true
-      - name: Create issue when links fail
-        if: failure()
+      - name: Find existing broken-link issue
+        id: existing-issue
+        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_NUM=$(gh issue list \
+            --repo "${{ github.repository }}" \
+            --label broken-link \
+            --state open \
+            --limit 1 \
+            --json number \
+            --jq '.[0].number // ""')
+          echo "issue_number=${ISSUE_NUM}" >> "$GITHUB_OUTPUT"
+      - name: Create or update issue when links fail
+        if: failure() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
         uses: peter-evans/create-issue-from-file@v5
         with:
           title: "chore: weekly link audit found broken links"
           content-filepath: ./lychee/out.md
           labels: maintenance,broken-link
+          issue-number: ${{ steps.existing-issue.outputs.issue_number }}
