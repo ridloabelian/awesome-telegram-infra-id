@@ -1,10 +1,11 @@
 # Audit Katalog — awesome-telegram-infra-id
 
-> Terakhir diverifikasi: **2026-12-05** melalui GitHub REST API, Codeberg API, dan verifikasi berkas README upstream.
+> Terakhir diverifikasi: **2026-12-05** melalui GitHub REST API, Codeberg API, dan verifikasi berkas README upstream, plus **2026-12-09** untuk entri resmi Telegram Serverless (`@tgcloud/cli@0.3.0`).
 > Status bukan endorsement keamanan. Audit kode/dependency/izin sebelum deploy.
 
 | Repo | Status | Stars | Last push | Lisensi | Sumber deskripsi |
 |---|---|---:|---|---|---|
+| [Telegram Serverless (`@tgcloud/cli` & `@tgcloud/create-bot`)](https://core.telegram.org/bots/serverless) | `Official` | CLI 0.3.0 | 2026-12-08 | `MIT` | Docs resmi, npm registry & `/capabilities` |
 | [telegraf/telegraf](https://github.com/telegraf/telegraf) | `Community` | 9214 | 2026-11-27 | `MIT` | `README.md` tersedia |
 | [grammyjs/grammY](https://github.com/grammyjs/grammY) | `Community` | 3820 | 2026-12-03 | `MIT` | `README.md` tersedia |
 | [yagop/node-telegram-bot-api](https://github.com/yagop/node-telegram-bot-api) | `Community` | 9224 | 2026-12-02 | `MIT` | `README.md` tersedia |

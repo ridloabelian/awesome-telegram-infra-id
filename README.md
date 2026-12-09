@@ -20,7 +20,7 @@ Dibangun untuk solopreneur & developer Indonesia, di mana Telegram sudah jadi na
 
 </div>
 
-> **Audit:** Terakhir diverifikasi **2026-12-05**. Kuota dan kebijakan dapat berubah; cek [sumber resmi](https://core.telegram.org/bots/faq) sebelum implementasi.
+> **Audit:** Katalog repositori pihak ketiga diverifikasi **2026-12-05**; seksi **Telegram Serverless (`@tgcloud/cli@0.3.0`)** diverifikasi **2026-12-09**. Kuota dan kebijakan dapat berubah; cek [sumber resmi](https://core.telegram.org/bots/faq) & [dokumentasi serverless](https://core.telegram.org/bots/serverless) sebelum implementasi.
 >
 > **Disclaimer:** Proyek komunitas independen. Tidak berafiliasi dengan atau didukung oleh Telegram. Telegram dan logonya merupakan merek dagang pemiliknya. Patuhi Bot API Terms dan hindari spam/userbot abuse.
 
@@ -36,7 +36,7 @@ Telegram Bot API dapat digunakan gratis dengan **rate limit platform**, sementar
 - *Open-source*, aktif dirawat (tidak `Archived`), dan tidak bergantung pada endpoint yang telah ditutup.
 - Relevan untuk solopreneur & developer Indonesia.
 
-**Status kurasi:** `Official` = dikelola vendor/organisasi resmi · `Community` = proyek komunitas · `Experimental` = contoh/POC, audit sebelum produksi · `Archived` = read-only/tidak aktif. Lihat [audit katalog lengkap](CATALOG_AUDIT.md) (status, stars, last push, lisensi, dan sumber README upstream; diverifikasi 2026-12-05).
+**Status kurasi:** `Official` = dikelola vendor/organisasi resmi · `Community` = proyek komunitas · `Experimental` = contoh/POC, audit sebelum produksi · `Archived` = read-only/tidak aktif. Lihat [audit katalog lengkap](CATALOG_AUDIT.md) (status, stars, last push, lisensi, dan sumber README upstream; baseline 2026-12-05 + update Telegram Serverless 2026-12-09).
 
 ---
 
@@ -45,14 +45,15 @@ Telegram Bot API dapat digunakan gratis dengan **rate limit platform**, sementar
 | Kapabilitas | Bagaimana | Batas |
 |-------------|-----------|-------|
 | **Bot API** | Webhook, command, inline | Gratis dengan [rate limit resmi](https://core.telegram.org/bots/faq#my-bot-is-hitting-limits-how-do-i-avoid-this) |
+| **Telegram Serverless (`tgcloud`)** | V8 isolate + SQLite (DSL mirip Drizzle) + `cache`/`kv` + background `tasks` + cron `schedules` (UTC) + static Mini App di infra Telegram ([docs](https://core.telegram.org/bots/serverless)) | JS murni tanpa paket npm, tanpa timer (`setTimeout`), tanpa foreign key (`PRAGMA foreign_keys` off), tanpa native secrets store/log tail/custom domain/webhook publik eksternal; kuota & harga belum dipublikasikan |
 | **Penyimpanan file** | Kirim file ke bot/channel | Bot API standar dibatasi 20 MB unduh / 50 MB unggah; self-hosted Local Bot API Server (`tdlib/telegram-bot-api`, misalnya di Oracle Always Free) menaikkan batas hingga 2 GB, tetap tanpa SLA storage |
 | **Distribusi file** | `getFile` untuk pengambilan oleh backend | URL mengandung token bot; wajib diproksi di server, jangan dipublikasikan |
 | **CRM ringan / log** | Pesan privat sebagai append-only log | Eksperimental; bukan database, tanpa query/transaksi/SLA |
 | **CMS** | Channel + Instant View sebagai publikasi | Gratis |
 | **Notifikasi** | Push alert instan ke HP via bot | Gratis, realtime |
-| **Mini Apps** | Web app penuh di dalam Telegram | Gratis (hosting sendiri) |
+| **Mini Apps** | Web app penuh di dalam Telegram | Hosting bawaan di `https://app<app_id>.tgcloud.ai/` (Telegram Serverless) atau hosting sendiri |
 
-> ⚠️ **Catatan:** Bot API-nya gratis, tapi **kode bot tetap perlu tempat berjalan**. Untuk benar-benar Rp 0, deploy webhook bot di **Cloudflare Workers**, **Google Apps Script**, atau **Oracle Always Free** (lihat seri saudara). Jangan simpan data sensitif tanpa enkripsi di channel — ini bukan pengganti database aman untuk data kritikal.
+> ⚠️ **Catatan:** Selain hosting mandiri di **Cloudflare Workers**, **Google Apps Script**, atau **Oracle Always Free** (lihat seri saudara), Telegram kini menyediakan **Telegram Serverless (`@tgcloud/cli`)** yang langsung meng-host logika bot, SQLite, KV/cache, cron, dan Mini App di infrastruktur Telegram. Namun untuk **SSOT transaksi finansial/pembayaran, callback webhook eksternal (Midtrans/Xendit/GitHub), atau data sensitif yang butuh secret rotation & backup DB otomatis**, tetap pisahkan ke Cloudflare Workers/D1 atau VPS Anda dan hubungkan via `sdk.fetch`. Jangan simpan data sensitif tanpa enkripsi di channel — ini bukan pengganti database aman untuk data kritikal.
 
 ---
 
@@ -106,14 +107,27 @@ Untuk pengguna Python — dari Bot API *async* modern hingga MTProto.
 | [teloxide/teloxide](https://github.com/teloxide/teloxide) ![](https://img.shields.io/github/stars/teloxide/teloxide?style=flat&label=%E2%98%85&color=229ED9) | Framework bot Telegram ergonomis untuk Rust dengan konsumsi memori sangat rendah dan type-safety kuat. |
 
 ## ☁️ Bot Serverless (Rp 0 Hosting)
-Deploy bot tanpa server/VPS — jalan di Cloudflare Workers, Edge Runtime, atau Google Apps Script.
+Deploy bot tanpa mengelola server/VPS — baik langsung di infrastruktur resmi Telegram (**Telegram Serverless**) maupun di **Cloudflare Workers**, Edge Runtime, atau **Google Apps Script**.
 
 | Nama | Deskripsi |
 |------|-----------|
+| [Telegram Serverless (`@tgcloud/cli`)](https://core.telegram.org/bots/serverless) ![](https://img.shields.io/badge/Official-MIT%20CLI-229ED9?style=flat) | Platform serverless resmi Telegram (`0.3.0`): V8 isolate + SQLite per-bot (`sdk/db`) + `cache`/`kv` + `tasks`/cron UTC + hosting Mini App (`app<id>.tgcloud.ai`), dikelola dari CLI maupun `@BotFather`. |
 | [cvzi/telegram-bot-cloudflare](https://github.com/cvzi/telegram-bot-cloudflare) ![](https://img.shields.io/github/stars/cvzi/telegram-bot-cloudflare?style=flat&label=%E2%98%85&color=229ED9) | Contoh minimal bot Telegram di Cloudflare Workers. Titik awal cepat untuk bot serverless Rp 0. |
 | [grammyjs/examples](https://github.com/grammyjs/examples) ![](https://img.shields.io/github/stars/grammyjs/examples?style=flat&label=%E2%98%85&color=229ED9) | Kumpulan setup resmi grammY untuk berbagai runtime gratis seperti Deno Deploy, Vercel, AWS Lambda, dan Supabase Edge Functions. |
 | [tuanpb99/cf-worker-telegram](https://github.com/tuanpb99/cf-worker-telegram) ![](https://img.shields.io/github/stars/tuanpb99/cf-worker-telegram?style=flat&label=%E2%98%85&color=229ED9) | Cloudflare Worker sebagai *proxy transparan* untuk Telegram Bot API saat akses langsung terbatas atau butuh middleware. |
 | [telegrambotindonesia/GAS-Lib-v3](https://github.com/telegrambotindonesia/GAS-Lib-v3) ![](https://img.shields.io/github/stars/telegrambotindonesia/GAS-Lib-v3?style=flat&label=%E2%98%85&color=229ED9) | Library Google Apps Script untuk Bot API buatan komunitas Indonesia; jalankan bot tanpa VPS bersama Google Sheets. |
+
+### Perbandingan: Telegram Serverless (`tgcloud`) vs Cloudflare Workers + D1
+
+| Aspek | Telegram Serverless (`tgcloud 0.3.0`) | Cloudflare Workers + D1 + Assets |
+|---|---|---|
+| **Runtime & Ekosistem** | V8 isolate JavaScript murni di `tgcloud/`; **tanpa npm packages**, tanpa `setTimeout`/`Buffer`, tanpa Wasm | V8 isolate penuh (`workerd`) + `nodejs_compat`, bundle npm/TS bebas via Wrangler/esbuild |
+| **Auth & Webhook** | `allowed_updates` otomatis sinkron dengan file `handlers/*.js`; `ctx.initData` Mini App otomatis terverifikasi sebelum kode jalan | Harus `setWebhook` + `secret_token` + verifikasi HMAC `initData` sendiri di Worker |
+| **Database & KV** | SQLite per-bot (`sdk/db` mirip Drizzle, **tanpa foreign key**, tanpa CLI dump/export) + `cache` & `kv` (max 64 KB/value) | Cloudflare D1 (SQLite global + Time Travel/export backup), Durable Objects, KV, dan R2 |
+| **Background Jobs & Cron** | `tasks.enqueue` (at-most-once, max 24 jam, max 10/run) + cron 5-field **UTC** serial di `tgcloud.jsonc` | Cron Triggers (multi-schedule), Cloudflare Queues, & Workflows dengan retry |
+| **Secrets & Observability** | **Belum ada** native secrets store (`env`) maupun `tgcloud logs` / live log tail; `console.*` tampil pada `npx tgcloud run` | `wrangler secret put`, environment staging/prod, serta `wrangler tail` & Logpush |
+| **Webhook Publik & Domain** | Hosting statis di `app<app_id>.tgcloud.ai` & `endpoints/` khusus Mini App; **tidak menerima** webhook HTTP publik (payment/GitHub) | Custom domain penuh, REST API publik, OAuth callback, dan penerima webhook pihak ketiga |
+| **Paling Cocok Untuk** | Bot & Mini App Telegram-native yang ingin nol setup infra/auth `initData` dalam hitungan menit | Backend web/SaaS, SSOT finansial/transaksi, penerima payment callback, atau logika butuh paket npm & observability penuh |
 
 ## 🔔 Notifikasi, Alerting & CI/CD
 *Jadikan Telegram sebagai saluran alert gratis untuk server, cron job, Prometheus, dan pipeline GitHub Actions.*
@@ -263,6 +277,52 @@ async function simpanData(token, channelId, data) {
   if (!res.ok) throw new Error(`Telegram API error: ${res.status}`);
 }
 // Jangan bergantung pada getUpdates sebagai mekanisme pembacaan database/riwayat permanen.
+```
+
+### 5. Bot + SQLite + Cron di Telegram Serverless (`@tgcloud/cli@0.3.0`)
+```javascript
+// 1) Aktifkan Serverless di @BotFather -> bot Anda -> Serverless
+// 2) Scaffold & login: npm create @tgcloud/bot my_bot && cd my_bot && npx tgcloud login
+
+// tgcloud/schema.js (tanpa .references() / foreignKey())
+import { table, integer } from 'sdk/db';
+
+export const counters = table('counters', {
+  chatId: integer('chat_id').primaryKey(),
+  seen: integer('seen').notNull().default(0),
+});
+```
+```javascript
+// tgcloud/handlers/message.js (import relatif wajib berakhiran .js)
+import { api, db } from 'sdk';
+import { sql } from 'sdk/db';
+import { counters } from '../schema.js';
+
+export default async function (message) {
+  const [row] = await db.insert(counters)
+    .values({ chatId: message.chat.id, seen: 1 })
+    .onConflictDoUpdate({
+      target: counters.chatId,
+      set: { seen: sql`${counters.seen} + 1` },
+    })
+    .returning()
+    .run();
+
+  await api.sendMessage({
+    chat_id: message.chat.id,
+    text: `Halo! Sudah ${row.seen} pesan tercatat.`,
+  });
+}
+```
+```jsonc
+// tgcloud.jsonc — cron 5-field selalu UTC
+{
+  "$schema": "./node_modules/@tgcloud/cli/schema/tgcloud.json",
+  "schedules": {
+    "daily-digest": { "task": "sendDigest", "cron": "0 6 * * *" }
+  }
+}
+// Deploy & migrasi DB terpisah: npx tgcloud push && npx tgcloud migrate
 ```
 
 ### Checklist Keamanan Produksi
