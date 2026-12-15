@@ -39,7 +39,7 @@ jobs:
           audit = pathlib.Path("CATALOG_AUDIT.md").read_text(encoding="utf-8")
 
           repo_re = re.compile(
-              r"\|\s*\[[^\]]+\]\((https://(?:github\.com|codeberg\.org)/[^/\s)]+/[^/\s)]+)\)"
+              r"\|\s*\[[^\]]+\]\((https://(?:github\.com|codeberg\.org)/[^/\s)]+/[^/\s)]+|https://core\.telegram\.org/[^\s)]+)\)"
           )
           readme_table_rows = [
               l for l in readme.splitlines() if re.match(r"^\|\s*\[", l)
